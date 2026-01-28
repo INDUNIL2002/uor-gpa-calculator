@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty of Agriculture GPA System</title>
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        /* View Management and Home View styles have been moved to style.css */
+    </style>
+</head>
+
+<body>
+
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+
+        <!-- Header -->
+        <header class="main-header glass-card">
+            <div class="header-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="header-text">
+                <h1>GPA Calculator</h1>
+                <p>Faculty of Agriculture | University of Ruhuna</p>
+            </div>
+            <div class="user-section">
+                <!-- User name is part of Hero now, but keep logout here -->
+                <button id="logout-btn" class="logout-btn" title="Logout">
+                    <i class="fa-solid fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- VIEW WRAPPER -->
+        <div id="app-views">
+
+            <!-- 1. HOME VIEW -->
+            <div id="view-home" class="view-section active">
+
+                <!-- Hero Section -->
+                <div class="glass-card home-hero">
+                    <div style="font-size: 1.1rem; color: var(--text-muted);">Welcome, <strong
+                            id="hero-user-name">Guest</strong></div>
+                    <div class="hero-cgpa" id="hero-cgpa">0.00</div>
+                    <div class="badge badge-gpa" id="hero-class" style="font-size:1rem; padding: 5px 15px;">N/A</div>
+                    <p style="margin-top: 10px; font-size: 0.9rem; opacity: 0.7;">Current Cumulative GPA</p>
+                </div>
+
+                <!-- Menu Grid -->
+                <div class="menu-grid">
+
+                    <div class="menu-card" onclick="navigateTo('view-calculator')">
+                        <div class="menu-icon"><i class="fa-solid fa-calculator"></i></div>
+                        <div class="menu-title">GPA Calculator</div>
+                        <div class="menu-desc">Calculate SGPA for a new semester.</div>
+                    </div>
+
+                    <div class="menu-card" onclick="navigateTo('view-goalseeker')">
+                        <div class="menu-icon"><i class="fa-solid fa-bullseye"></i></div>
+                        <div class="menu-title">Goal Seeker</div>
+                        <div class="menu-desc">Check target GPA requirements.</div>
+                    </div>
+
+                    <div class="menu-card" onclick="navigateTo('view-analytics')">
+                        <div class="menu-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="menu-title">Analytics</div>
+                        <div class="menu-desc">View performance trends & charts.</div>
+                    </div>
+
+                    <div class="menu-card" onclick="navigateTo('view-settings')">
+                        <div class="menu-icon"><i class="fa-solid fa-sliders"></i></div>
+                        <div class="menu-title">Data & Settings</div>
+                        <div class="menu-desc">Backup, Restore & Reset data.</div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- 2. CALCULATOR VIEW -->
+            <div id="view-calculator" class="view-section">
+                <div class="sub-nav">
+                    <button class="back-btn" onclick="navigateTo('view-home')"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <h2>Semester Calculator</h2>
+                </div>
+
+                <div class="dashboard-grid"> <!-- Reusing existing grid logic where needed, or stack -->
+                    <!-- We can stack card for simplicity or reuse 2-col -->
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+
+                        <div class="card glass-card">
+                            <h2><i class="fa-solid fa-user-graduate"></i> Select Program & Semester</h2>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <select id="program-select">
+                                    <option value="">-- Choose Degree --</option>
+                                    <option value="ARMT">ARMT</option>
+                                    <option value="ABM">ABM</option>
+                                    <option value="GT">GT</option>
+                                </select>
+                                <select id="semester-select" disabled>
+                                    <option value="">-- Choose Program First --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="card glass-card" id="courses-card">
+                            <h2 id="courses-header"><i class="fa-solid fa-book-open"></i> Courses</h2>
+                            <div id="compulsory-list" class="course-list"></div>
+
+                            <h2 class="spacer"><i class="fa-solid fa-layer-group"></i> Electives</h2>
+                            <div id="elective-list" class="course-list"></div>
+                            <button id="add-elective-btn" class="btn btn-secondary"><i class="fa-solid fa-plus"></i> Add
+                                Elective</button>
+                        </div>
+
+                        <div class="card glass-card" id="result-area">
+                            <h2><i class="fa-solid fa-chart-bar"></i> Semester Result</h2>
+                            <div class="semester-result-grid">
+                                <div class="result-box">
+                                    <p>SGPA</p>
+                                    <h2 id="sgpa-result">0.00</h2>
+                                    <p class="tiny">Credits: <strong id="gpa-credits">0</strong></p>
+                                </div>
+                                <div class="grades-box">
+                                    <p>Grade Counts</p>
+                                    <div id="grade-counts"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. GOAL SEEKER VIEW -->
+            <div id="view-goalseeker" class="view-section">
+                <div class="sub-nav">
+                    <button class="back-btn" onclick="navigateTo('view-home')"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <h2>Goal Seeker</h2>
+                </div>
+
+                <div class="card glass-card" id="goal-seeker-card">
+                    <div class="goal-tabs">
+                        <button class="tab-btn active" data-tab="status">Status</button>
+                        <button class="tab-btn" data-tab="target">Target</button>
+                        <button class="tab-btn" data-tab="scenario">Simulator</button>
+                    </div>
+
+                    <div id="tab-status" class="tab-content active">
+                        <div class="status-row">
+                            <span>Total Credits</span>
+                            <strong id="status-total-credits">0</strong>
+                        </div>
+                        <div class="status-row">
+                            <span>Completed Credits</span>
+                            <strong id="status-completed-credits">0</strong>
+                        </div>
+                        <div class="status-row">
+                            <span>Remaining Credits</span>
+                            <strong id="status-remaining-credits">0</strong>
+                        </div>
+
+                        <h3>Required GPA for Class</h3>
+                        <ul class="projection-list">
+                            <li><span>1st Class (3.70)</span> <strong id="proj-first">-</strong></li>
+                            <li><span>2nd Upper (3.30)</span> <strong id="proj-upper">-</strong></li>
+                            <li><span>2nd Lower (3.00)</span> <strong id="proj-lower">-</strong></li>
+                        </ul>
+                    </div>
+
+                    <div id="tab-target" class="tab-content">
+                        <p class="guide-text">Calculate requirements for a specific Goal.</p>
+                        <div class="result-box" style="margin-bottom: 15px; background: rgba(255,255,255,0.4);">
+                            <label style="display:block; margin-bottom:5px; font-weight:600;">My Goal CGPA</label>
+                            <input type="number" id="target-cgpa-input" placeholder="e.g., 3.50" step="0.01"
+                                style="text-align:center; font-size:1.2rem;">
+                            <button id="calc-target-btn" class="btn btn-primary"
+                                style="width:100%; margin-top:5px;">Check Requirement</button>
+                        </div>
+                        <div id="target-result-display" style="text-align:center;"></div>
+                    </div>
+
+                    <div id="tab-scenario" class="tab-content">
+                        <p class="guide-text">Predict your future CGPA.</p>
+                        <div class="scenario-grid" id="scenario-inputs"></div>
+                        <button id="calculate-scenario-btn" class="btn btn-primary">Calculate Future CGPA</button>
+                        <div id="scenario-result" class="scenario-output"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. ANALYTICS VIEW -->
+            <div id="view-analytics" class="view-section">
+                <div class="sub-nav">
+                    <button class="back-btn" onclick="navigateTo('view-home')"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <h2>Performance Analytics</h2>
+                </div>
+
+                <div class="card glass-card">
+                    <div style="display: flex; justify-content: space-around; margin-bottom: 20px;">
+                        <div class="mini-stat">
+                            <span>Best Semester</span>
+                            <strong id="best-semester">N/A</strong>
+                        </div>
+                        <div class="mini-stat">
+                            <span>Worst Semester</span>
+                            <strong id="worst-semester">N/A</strong>
+                        </div>
+                    </div>
+
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="cgpaChart"></canvas>
+                    </div>
+
+                    <!-- Hidden elements needed for logic but not display main -->
+                    <h1 id="cgpa-result" style="display:none;">0.00</h1>
+                    <p id="honours-class" style="display:none;">N/A</p>
+                    <p id="cgpa-details" style="display:none;"></p>
+                </div>
+            </div>
+
+            <!-- 5. SETTINGS VIEW -->
+            <div id="view-settings" class="view-section">
+                <div class="sub-nav">
+                    <button class="back-btn" onclick="navigateTo('view-home')"><i
+                            class="fa-solid fa-arrow-left"></i></button>
+                    <h2>Data & Settings</h2>
+                </div>
+
+                <div class="card glass-card">
+                    <div class="data-buttons" style="display: flex; flex-direction: column; gap: 15px;">
+
+                        <!-- Appearance -->
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(255,255,255,0.3); border-radius: 10px;">
+                            <span><i class="fa-solid fa-moon"></i> Dark Mode</span>
+                            <button id="theme-toggle" class="theme-toggle"
+                                style="background: none; border: 1px solid var(--text-color); color: var(--text-color); padding: 5px 10px; border-radius: 5px; cursor: pointer;">
+                                Toggle
+                            </button>
+                        </div>
+
+                        <!-- Report Section -->
+                        <div style="border-top: 1px solid rgba(0,0,0,0.1); padding-top: 15px;">
+                            <h3 style="font-size: 1rem; margin-bottom: 10px;">Official Transcript</h3>
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                                <button onclick="downloadReport('pdf')" class="btn btn-primary" title="Download PDF"><i
+                                        class="fa-solid fa-file-pdf"></i> Save as PDF</button>
+                                <button onclick="downloadReport('image')" class="btn btn-outline"
+                                    title="Save as Image"><i class="fa-solid fa-image"></i> Save as Image</button>
+                            </div>
+                        </div>
+
+                        <!-- Data Management -->
+                        <div style="border-top: 1px solid rgba(0,0,0,0.1); padding-top: 15px;">
+                            <h3 style="font-size: 1rem; margin-bottom: 10px;">Backup & Reset</h3>
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                                <button id="export-data-btn" class="btn btn-outline"><i
+                                        class="fa-solid fa-download"></i> Backup Data</button>
+                                <button id="import-data-btn" class="btn btn-outline"><i class="fa-solid fa-upload"></i>
+                                    Restore Data</button>
+                            </div>
+                            <button id="reset-all-btn" class="btn btn-danger" style="width: 100%; margin-top: 10px;"><i
+                                    class="fa-solid fa-trash"></i> Reset All Data</button>
+                        </div>
+
+                    </div>
+                    <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                </div>
+            </div>
+
+        </div> <!-- End App Views -->
+
+    </div>
+
+    <!-- Toast & Loaders -->
+    <div id="toast-container" class="toast-container"></div>
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- PDF Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- HIDDEN TRANSCRIPT TEMPLATE -->
+    <div id="transcript-container"
+        style="position: absolute; left: -9999px; top: 0; width: 210mm; min-height: 297mm; background: white; color: black; padding: 15mm 20mm; font-family: 'Times New Roman', serif;">
+
+        <!-- Header (Simple, No Logo) -->
+        <div style="text-align: center; margin-bottom: 25px; padding-bottom: 10px; border-bottom: 2px solid #000;">
+            <div style="font-size: 22px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">University
+                of Ruhuna</div>
+            <div style="font-size: 18px; font-weight: bold; margin-top: 5px;">Faculty of Agriculture</div>
+            <div style="font-size: 16px; font-style: italic; margin-top: 2px;">Mapalana, Kamburupitiya, Sri Lanka</div>
+            <div style="font-size: 24px; font-weight: bold; margin-top: 20px; text-decoration: underline;">OFFICIAL
+                TRANSCRIPT</div>
+        </div>
+
+        <!-- Student Details -->
+        <div style="display: flex; justify-content: space-between; margin-bottom: 25px; font-size: 14px;">
+            <div style="line-height: 1.8;">
+                <div><strong>Name of Student:</strong> <span id="trans-name">W.W.P. Wickramasinghe</span></div>
+                <div><strong>Registration No:</strong> <span id="trans-index">2022/GT/5969</span></div>
+                <div><strong>Degree Program:</strong> <span id="trans-degree">Bachelor of Science in Green
+                        Technology</span></div>
+            </div>
+            <div style="text-align: right; line-height: 1.8;">
+                <div><strong>Date of Issue:</strong> <span id="trans-date">2026-01-28</span></div>
+                <div><strong>Medium of Instruction:</strong> English</div>
+            </div>
+        </div>
+
+        <!-- Semesters Grid (8 Semesters) -->
+        <div id="trans-semesters-container"
+            style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-content: flex-start;">
+            <!-- JS will populate semester tables here -->
+        </div>
+
+        <!-- Footer Stats -->
+        <div
+            style="margin-top: 20px; border-top: 2px solid #000; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
+            <div>
+                <div><strong>Total Credits Completed:</strong> <span id="trans-total-credits">-</span></div>
+                <div style="font-size: 16px; margin-top: 5px;"><strong>Final Cumulative GPA:</strong> <span
+                        id="trans-final-cgpa">3.50</span></div>
+            </div>
+            <div style="text-align: right;">
+                <div><strong>Awarded Class:</strong> <span id="trans-class">Second Class Upper</span></div>
+            </div>
+        </div>
+
+        <!-- Signatures -->
+        <div style="margin-top: 50px; display: flex; justify-content: space-between; font-size: 14px;">
+            <div style="text-align: center;">
+                <div style="border-top: 1px dotted #000; width: 200px; margin: 0 auto;"></div>
+                <div style="margin-top: 8px;">Senior Assistant Registrar</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="border-top: 1px dotted #000; width: 200px; margin: 0 auto;"></div>
+                <div style="margin-top: 8px;">Dean / Faculty of Agriculture</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px; font-size: 10px; text-align: center; color: #555;">
+            This is a computer-generated document. No signature required for unofficial use.
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Simple View Router
+        function navigateTo(viewId) {
+            // Hide all
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            // Show target
+            document.getElementById(viewId).classList.add('active');
+
+            // Scroll top
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+
+</html>

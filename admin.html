@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | GPA System</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Specific Admin Dashboard Layout */
+        .admin-dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 20px 0;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1024px) {
+            .admin-dashboard-container {
+                grid-template-columns: 1fr;
+                /* Stack on mobile/tablet */
+            }
+        }
+
+        .admin-card {
+            min-height: 600px;
+            /* Uniform height */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-box {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 500px;
+        }
+
+        .stat-highlight {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .search-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .transcript-sem {
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .transcript-sem h4 {
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+    </div>
+
+    <div class="container" style="max-width: 1400px;">
+
+        <!-- Header -->
+        <header class="main-header glass-card" style="justify-content: space-between; margin-bottom: 10px;">
+            <div style="display:flex; align-items:center; gap:20px;">
+                <div class="header-icon">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div class="header-text">
+                    <h1>Admin Dashboard</h1>
+                    <p>Faculty Performance Overview</p>
+                </div>
+            </div>
+            <button id="logout-btn" class="btn btn-danger"><i class="fa-solid fa-sign-out-alt"></i> Logout</button>
+        </header>
+
+        <!-- 3-Column Dashboard -->
+        <div class="admin-dashboard-container">
+
+            <!-- 1. INDIVIDUAL PERFORMANCE -->
+            <div class="glass-card admin-card">
+                <h2><i class="fa-solid fa-user-graduate"></i> Individual Performance</h2>
+                <p class="guide-text">Search by Index (Last 4 digits allowed e.g., 5969)</p>
+
+                <div class="search-area">
+                    <input type="text" id="ind-search-input" placeholder="Index (e.g. 5969)" style="margin:0;">
+                    <button id="ind-search-btn" class="btn btn-primary"><i class="fa-solid fa-search"></i></button>
+                </div>
+
+                <div id="ind-result-area" class="result-box" style="display:none;">
+                    <!-- Filled by JS -->
+                    <div style="text-align:center;">
+                        <img src="https://ui-avatars.com/api/?name=User&background=random" class="user-avatar"
+                            id="res-avatar" style="width:60px; height:60px; margin:0 auto 10px;">
+                        <h3 id="res-name">Student Name</h3>
+                        <p id="res-index" style="color:var(--text-muted);">2020/GT/0000</p>
+                        <div style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
+                            <span class="badge" id="res-degree">GT</span>
+                            <span class="badge badge-gpa" id="res-gpa">GPA: 3.50</span>
+                        </div>
+                    </div>
+                    <hr style="margin:15px 0; border-color:rgba(0,0,0,0.1);">
+                    <div id="res-transcript"></div>
+                </div>
+            </div>
+
+            <!-- 2. BATCH PERFORMANCE -->
+            <div class="glass-card admin-card">
+                <h2><i class="fa-solid fa-users"></i> Batch Performance</h2>
+                <p class="guide-text">Select Year & Degree to view batch stats.</p>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <select id="batch-year-select" style="margin:0;">
+                        <option value="ALL">All Years</option>
+                        <option value="2022">2022 Batch</option>
+                        <option value="2021">2021 Batch</option>
+                        <option value="2020">2020 Batch</option>
+                        <option value="2023">2023 Batch</option>
+                        <option value="2024">2024 Batch</option>
+                    </select>
+                    <select id="batch-degree-select" style="margin:0;">
+                        <option value="ALL">All Degrees</option>
+                        <option value="ARMT">ARMT</option>
+                        <option value="ABM">ABM</option>
+                        <option value="GT">GT</option>
+                    </select>
+                </div>
+
+                <div id="batch-stats-area" class="result-box">
+                    <div class="stat-highlight" id="batch-avg-gpa">0.00</div>
+                    <div class="stat-label">Batch Average GPA</div>
+
+                    <h3 style="margin-top:20px; font-size:1.1rem;">Top Performers</h3>
+                    <table class="data-table" style="font-size:0.9rem;">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Index</th>
+                                <th>GPA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="batch-leaderboard-body">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. SUBJECT PERFORMANCE -->
+            <div class="glass-card admin-card">
+                <h2><i class="fa-solid fa-chart-bar"></i> Subject Performance</h2>
+                <p class="guide-text">Select Subject to see grade distribution.</p>
+
+                <div class="search-area" style="flex-wrap:wrap;">
+                    <input type="text" id="subject-search-input" list="subject-datalist" placeholder="Subject Name/Code"
+                        style="margin:0; flex-grow:2; min-width:200px;">
+                    <datalist id="subject-datalist">
+                        <!-- Populated by JS -->
+                    </datalist>
+
+                    <select id="subject-year-select" style="margin:0; width:auto; min-width:110px;">
+                        <option value="ALL" selected>All Years</option>
+                        <option value="2022">2022</option>
+                        <option value="2021">2021</option>
+                        <option value="2020">2020</option>
+                        <option value="2023">2023</option>
+                        <option value="2024">2024</option>
+                    </select>
+
+                    <button id="subject-search-btn" class="btn btn-primary">Go</button>
+                </div>
+
+                <div class="result-box">
+                    <canvas id="subjectChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const API_URL = 'https://script.google.com/macros/s/AKfycbx5cjclI_6wsEpsCFSgc7cNTLoOR6datWy8wUsj4P2zx83q6G8FNprKF4GJoxCiOd0PeQ/exec';
+        let allRecords = []; // Cache "Analytics" sheet
+
+        // FULL CURRICULUM (Copied from app.js for robust Admin inference)
+        const fullCurriculum = {
+            "ARMT": {
+                "1-1": { "AS11201": "Anatomy and Physiology of Farm Animals", "BL11301": "Plant Physiology and Systematics", "CC11201": "ICT in Agriculture", "CS11201": "Principles of Agronomy", "EC11201": "Micro Economics", "EN11201": "Hydrology and Climatology", "FS11201": "Biochemistry", "CC11202": "English I" },
+                "1-2": { "AS12301": "Animal Nutrition", "BL12201": "Entomology", "CS12201": "Agroforestry", "EC12201": "Macro Economics", "EN12201": "Agricultural Machinery", "FS12201": "Food Chemistry", "SS12301": "Soil Science", "CC12202": "English II" },
+                "2-1": { "AS21101": "Animal Genetics", "AS21102": "Animal Products", "BL21201": "Genetics", "CS21201": "Agroecology", "EC21201": "Agricultural Marketing", "EN21201": "Post-harvest", "FS21201": "Food and Nutrition", "SS21201": "Soil, Plant and Environment" },
+                "2-2": { "AS22201": "Aquaculture", "AS22102": "Animal Health", "BL22201": "Molecular Biology", "BL22202": "Plant Pathology", "CS22201": "Spices & Beverages", "CS22202": "Fruit Crops", "EC22201": "Farm Business Mgmt", "EN22201": "GIS" },
+                "3-1": { "AS31201": "Ruminant Mgmt", "CS31201": "Plantation Crops", "EC31201": "Research Methods", "EN31201": "Irrigation", "FS31201": "Food Preservation", "SS31201": "Land Resource Mgmt" },
+                "3-2": { "AS32201": "Applied Livestock", "BL32201": "Field Biology", "CC32201": "Applied Statistics I", "CS32301": "Field Crops", "CS32102": "Protected Ag", "EC32201": "Extension Education", "EN32201": "Applied Ag Eng", "SS32101": "Field Practices" },
+                "4-1": { "CC41201": "Technical Writing", "CC41202": "Applied Statistics II", "CC41203": "Professional Development" },
+                "4-2": { "CC42302": "Internship" }
+            },
+            "ABM": {
+                "1-1": { "AS11201": "Anatomy", "BL11301": "Plant Phys", "CC11201": "ICT", "CS11201": "Agronomy", "EC11201": "Micro Econ", "EC11202": "Econ Stats", "FS11201": "Biochemistry", "CC11202": "English I" },
+                "1-2": { "AS12301": "Animal Nutrition", "CS12201": "Agroforestry", "EC12201": "Macro Econ", "EC12202": "Business Mgmt", "EC12203": "Marketing Mgmt", "EN12201": "Ag Machinery", "FS12201": "Food Chemistry", "SS12301": "Soil Science", "CC12202": "English II" },
+                "2-1": { "AS21102": "Animal Products", "CS21201": "Agroecology", "EC21201": "Ag Marketing", "EC21202": "Book Keeping", "EC21204": "Resource Econ", "EC21205": "Consumer Behavior", "EN21201": "Post-harvest", "FS21201": "Food & Nutrition" },
+                "2-2": { "AS22201": "Aquaculture", "CS22201": "Spices", "CS22202": "Fruit Crops", "EC22201": "Farm Business", "EC22202": "Innovation", "EC22203": "HRM", "EC22204": "Managerial Econ", "EC22205": "Strategic Mgmt" },
+                "3-1": { "CS31201": "Plantation Crops", "EC31201": "Research Methods", "EC31203": "Intl Trade", "EC31204": "Knowledge Mgmt", "EC31206": "Org Behavior", "FS31201": "Food Preservation" },
+                "3-2": { "CC32201": "Applied Statistics I", "EC32201": "Extension", "EC32202": "Project Mgmt", "EC32204": "Entrepreneurship", "EC32206": "Start-ups", "EC32207": "Financial Mgmt" },
+                "4-1": { "CC41201": "Tech Writing", "CC41202": "Applied Stats II", "CC41203": "Prof Development", "EC41201": "Resource Mgmt", "EC41202": "Policy Analysis", "EC41203": "Econometrics" },
+                "4-2": { "CC42301": "Internship" }
+            },
+            "GT": {
+                "1-1": { "CC11203": "ICT", "CS11201": "Agronomy", "EC11203": "Econ Principles", "EN11201": "Hydrology", "EN11302": "Pollution", "EN11203": "Heritage", "EN11204": "Law & Policy", "CC11202": "English I" },
+                "1-2": { "BL12202": "Biodiversity", "BL12203": "Biotech", "EN12202": "Footprints", "EN12203": "Renewable Energy I", "EN12204": "Climate Change", "EN12205": "Green Chem", "SS12301": "Soil Science", "CC12202": "English II" },
+                "2-1": { "CS21201": "Agroecology", "EC21206": "Env Econ", "EN21202": "Ergonomics", "EN21205": "Machinery", "EN21206": "LCA", "EN21207": "Renewable Energy II", "EN21208": "Productivity", "EN21209": "Energy Audit" },
+                "2-2": { "AS22204": "Sustainable Livestock", "CS22206": "Landscaping", "EN22201": "GIS", "EN22202": "Precision Ag", "EN22205": "Water Treatment", "EN22206": "Solid Waste", "EN22207": "Cleaner Prod", "SS22204": "Soil Contaminants" },
+                "3-1": { "EC31207": "Biz Mgmt", "EC31208": "Eco-tourism", "EN31201": "Irrigation", "EN31206": "Post Harvest", "EN31207": "Monitoring", "EN31208": "Green Infrastructure", "FS31204": "Functional Foods" },
+                "3-2": { "CC32201": "Applied Statistics I", "EC32202": "Project Mgmt", "EC32208": "EIA", "EN32206": "Disaster Mgmt", "EN32207": "Product Design", "EN32208": "Analytical Tech", "EN32209": "Coastal Mgmt" },
+                "4-1": { "CC41202": "Applied Stats II", "CC41203": "Prof Development", "EN41205": "Research Methods", "EN41206": "Automation", "EN41207": "Case Studies", "EN41208": "Green Behavior" },
+                "4-2": { "CC42301": "Internship" }
+            }
+        };
+
+        // Populate Datalist
+        const allSubjects = new Set();
+        const datalist = document.getElementById('subject-datalist');
+
+        // Merge lists
+        [fullCurriculum.ARMT, fullCurriculum.ABM, fullCurriculum.GT].forEach(prog => {
+            for (const [sem, subs] of Object.entries(prog)) {
+                if (typeof subs === 'object') {
+                    for (const [code, name] of Object.entries(subs)) {
+                        // Careful: name might be string or object in app.js, ensuring string here
+                        const n = (typeof name === 'object') ? name.name : name;
+                        allSubjects.add(`${code} - ${n}`);
+                    }
+                }
+            }
+        });
+
+        allSubjects.forEach(sub => {
+            const option = document.createElement('option');
+            option.value = sub;
+            datalist.appendChild(option);
+        });
+
+
+        // --- MAIN LOGIC ---
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            // Check Auth (Strict)
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user || user.role !== 'admin') {
+                alert("Access Denied: Admins Only");
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            });
+
+            // Listeners
+            document.getElementById('ind-search-btn').addEventListener('click', searchIndividual);
+            document.getElementById('batch-year-select').addEventListener('change', updateBatchStats);
+            document.getElementById('batch-degree-select').addEventListener('change', updateBatchStats);
+            document.getElementById('subject-search-btn').addEventListener('click', analyzeSubject);
+
+            // Initial Load
+            loadAllRecords();
+        }
+
+        async function apiCall(action, params = {}) {
+            const url = new URL(API_URL);
+            url.searchParams.append('action', action);
+            for (const key in params) { url.searchParams.append(key, params[key]); }
+            const res = await fetch(url);
+            return await res.json();
+        }
+
+        async function loadAllRecords() {
+            // Load Analytics Sheet for client-side filtering/searching
+            const result = await apiCall('get_student_list');
+            if (result.success) {
+                allRecords = result.students; // [{index, name, year, degree, cgpa}]
+                updateBatchStats();
+            }
+        }
+
+        // --- 1. INDIVIDUAL SEARCH ---
+        async function searchIndividual() {
+            const query = document.getElementById('ind-search-input').value.trim().toUpperCase();
+            if (!query) return;
+
+            // 1. Find in All Records (Client Side) for partial match
+            // Support 5969 -> matches ...5969
+            const found = allRecords.find(r => r.index.endsWith(query));
+
+            if (!found) {
+                alert("Student not found in batch records.");
+                return;
+            }
+
+            // 2. We have the full index now. Fetch details.
+            const index = found.index;
+            document.getElementById('ind-result-area').style.display = 'block';
+            document.getElementById('ind-result-area').innerHTML = '<div style="text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> Loading Transcript...</div>';
+
+            const result = await apiCall('get_student_data', { target_index: index });
+
+            if (result.success) {
+                renderIndividualCard(found, result.records);
+            } else {
+                alert("Failed to load details.");
+            }
+        }
+
+        function renderIndividualCard(profile, transcripts) {
+            const area = document.getElementById('ind-result-area');
+            const cgpa = parseFloat(profile.cgpa || 0).toFixed(2);
+
+            let html = `
+                <div style="text-align:center;">
+                    <img src="https://ui-avatars.com/api/?name=${profile.name}&background=random" style="width:60px; height:60px; border-radius:50%; margin-bottom:10px;">
+                    <h3>${profile.name}</h3>
+                    <p style="color:var(--text-muted);">${profile.index}</p>
+                    <div style="display:flex; justify-content:center; gap:10px; margin-top:5px;">
+                        <span class="badge" style="background:#6c5ce7;">${profile.degree}</span>
+                        <span class="badge badge-gpa">CGPA: ${cgpa}</span>
+                    </div>
+                </div>
+                <hr style="margin:15px 0; border-color:rgba(0,0,0,0.1);">
+                <div style="display:flex; flex-direction:column; gap:15px;">
+            `;
+
+            // --- AGGREGATION LOGIC ---
+            // Group data by "Standard Semester Key" (1-1, 1-2...)
+            const groupedData = {};
+            const semesterOrder = ["1-1", "1-2", "2-1", "2-2", "3-1", "3-2", "4-1", "4-2"];
+
+            transcripts.forEach(t => {
+                let data = {};
+                try { data = JSON.parse(t.data); } catch (e) { return; }
+
+                // Infer Key
+                let inferredKey = null;
+                const compKeys = data.compulsoryGrades ? Object.keys(data.compulsoryGrades) : [];
+                const elecList = data.electives || [];
+                let sampleSubject = compKeys.length > 0 ? compKeys[0] : (elecList.length > 0 ? elecList[0].code : null);
+
+                if (sampleSubject) {
+                    // Search in ALL degrees to be robust (e.g. ABM student taking ARMT subjects)
+                    const degrees = ["ABM", "ARMT", "GT"]; // Priority order approx
+
+                    for (const deg of degrees) {
+                        if (fullCurriculum[deg]) {
+                            for (const [semKey, subjects] of Object.entries(fullCurriculum[deg])) {
+                                if (subjects[sampleSubject]) {
+                                    inferredKey = semKey;
+                                    break;
+                                }
+                            }
+                        }
+                        if (inferredKey) break;
+                    }
+                }
+
+                // If we couldn't infer, use the raw semester string as key (if it's not already covered)
+                if (!inferredKey) {
+                    // Fallback: If strict inference failed, push to a generic "Other" or use the raw semester if unique
+                    inferredKey = t.semester;
+                    if (!semesterOrder.includes(inferredKey)) semesterOrder.push(inferredKey);
+                }
+
+                if (inferredKey) {
+                    // Overwrite with latest (assuming API returns chronological or we just take the last found)
+                    groupedData[inferredKey] = data;
+                }
+            });
+
+            // --- RENDER LOGIC ---
+            // Sort: predefined first, then others
+            semesterOrder.sort();
+
+            semesterOrder.forEach(key => {
+                const data = groupedData[key];
+                if (!data) return;
+
+                const semGPA = data.sgpa ? parseFloat(data.sgpa).toFixed(2) : "N/A";
+
+                let displayTitle = key;
+                if (key.includes('-') && key.length === 3) {
+                    const parts = key.split('-');
+                    displayTitle = `Year ${parts[0]}, Semester ${parts[1]}`;
+                } else if (!isNaN(Date.parse(key))) {
+                    displayTitle = `Recorded: ${new Date(key).toLocaleDateString()}`;
+                }
+
+                html += `
+                    <div class="transcript-sem">
+                        <h4>${displayTitle} <span>GPA: <strong>${semGPA}</strong></span></h4>
+                `;
+
+                // Only render table if we have data
+                if ((data.compulsoryGrades && Object.keys(data.compulsoryGrades).length > 0) || (data.electives && data.electives.length > 0)) {
+                    html += `
+                        <table class="data-table" style="font-size:0.85rem; margin-top:10px;">
+                            <thead>
+                                <tr style="background:rgba(0,0,0,0.02);">
+                                    <th>Subject</th>
+                                    <th>Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                   `;
+
+                    // Compulsory Wrapper
+                    if (data.compulsoryGrades) {
+                        for (const [code, details] of Object.entries(data.compulsoryGrades)) {
+                            const isRepeat = details.isRepeat;
+                            const gradeColor = (details.grade === 'A' || details.grade === 'A+') ? 'var(--primary-color)' : (isRepeat ? '#e74c3c' : 'inherit');
+                            const rowStyle = isRepeat ? 'background:rgba(231, 76, 60, 0.1);' : '';
+
+                            let subName = code;
+                            // Search all curriculums for name
+                            const degrees = ["ABM", "ARMT", "GT"];
+                            for (const deg of degrees) {
+                                if (fullCurriculum[deg]) {
+                                    // Try specific key first
+                                    if (fullCurriculum[deg][key] && fullCurriculum[deg][key][code]) {
+                                        const entry = fullCurriculum[deg][key][code];
+                                        subName = `${code} - ${(typeof entry === 'object') ? entry.name : entry}`;
+                                        break;
+                                    }
+                                    // Or broad search
+                                    for (const semSub of Object.values(fullCurriculum[deg])) {
+                                        if (semSub[code]) {
+                                            const entry = semSub[code];
+                                            subName = `${code} - ${(typeof entry === 'object') ? entry.name : entry}`;
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (subName !== code) break;
+                            }
+
+                            html += `
+                                <tr style="${rowStyle}">
+                                    <td>${subName} ${isRepeat ? '<span style="font-size:0.7em; color:red;">(R)</span>' : ''}</td>
+                                    <td style="font-weight:600; color:${gradeColor};">${details.grade}</td>
+                                </tr>
+                            `;
+                        }
+                    }
+
+                    // Electives Wrapper
+                    if (data.electives && Array.isArray(data.electives)) {
+                        data.electives.forEach(elec => {
+                            const isRepeat = elec.isRepeat;
+                            const gradeColor = (elec.grade === 'A' || elec.grade === 'A+') ? 'var(--primary-color)' : (isRepeat ? '#e74c3c' : 'inherit');
+                            const rowStyle = isRepeat ? 'background:rgba(231, 76, 60, 0.1);' : '';
+
+                            html += `
+                                <tr style="${rowStyle}">
+                                    <td>${elec.code} - ${elec.name} <span style="font-size:0.7em; color:var(--text-muted);">(Elec)</span></td>
+                                    <td style="font-weight:600; color:${gradeColor};">${elec.grade}</td>
+                                </tr>
+                            `;
+                        });
+                    }
+
+                    html += `</tbody></table>`;
+                }
+
+                html += `</div>`;
+            });
+
+            html += `</div>`;
+            area.innerHTML = html;
+        }
+
+        // --- 2. BATCH STATS ---
+        function updateBatchStats() {
+            const yearFilter = document.getElementById('batch-year-select').value;
+            const degreeFilter = document.getElementById('batch-degree-select').value;
+
+            // Filter
+            console.log("Total Records Loaded:", allRecords.length);
+
+            const filtered = allRecords.filter(s => {
+                const sYear = String(s.year || "").trim();
+                const sDegree = String(s.degree || "").trim().toUpperCase();
+
+                // Year Filter (Relaxed)
+                if (yearFilter !== 'ALL' && !sYear.includes(yearFilter)) return false;
+
+                // Degree Filter (Relaxed: allow "AB" to match "ABM")
+                if (degreeFilter !== 'ALL') {
+                    // Check exact, or if one contains the other
+                    if (sDegree !== degreeFilter && !sDegree.includes(degreeFilter) && !degreeFilter.includes(sDegree)) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+
+            console.log(`Filtered Count (${yearFilter}, ${degreeFilter}):`, filtered.length);
+
+            // Calc Stats
+            const total = filtered.reduce((acc, curr) => acc + parseFloat(curr.cgpa || 0), 0);
+            const avg = filtered.length ? (total / filtered.length).toFixed(2) : "0.00";
+
+            document.getElementById('batch-avg-gpa').textContent = avg;
+
+            // Leaderboard
+            const tbody = document.getElementById('batch-leaderboard-body');
+            tbody.innerHTML = '';
+
+            // Sort Descending
+            filtered.sort((a, b) => parseFloat(b.cgpa || 0) - parseFloat(a.cgpa || 0));
+
+            filtered.slice(0, 10).forEach((s, i) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><span class="badge badge-gpa" style="font-size:0.8rem; padding:2px 6px;">${i + 1}</span></td>
+                        <td>${s.index}</td>
+                        <td><strong>${parseFloat(s.cgpa).toFixed(2)}</strong></td>
+                    </tr>
+                `;
+            });
+
+            if (filtered.length === 0) tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">No Data</td></tr>';
+        }
+
+        // --- 3. SUBJECT ANALYTICS ---
+        async function analyzeSubject() {
+            const inputVal = document.getElementById('subject-search-input').value;
+            // Added Year Filter param
+            const yearVal = document.getElementById('subject-year-select').value;
+
+            if (!inputVal) return;
+
+            const code = inputVal.split(' - ')[0]; // Extract "AS11201" from "AS11201 - Anatomy"
+
+            // API Call now includes optional year param. 
+            // NOTE: Backend GAS Script needs to handle 'year' parameter in 'get_subject_stats' or 'get_student_data' equivalent.
+            // If backend ignores it, it returns all years (default behavior).
+            const result = await apiCall('get_subject_stats', { subject_code: code, year: yearVal });
+
+            if (result.success) {
+                renderBellCurve(code, result.stats);
+            } else {
+                alert("Could not load stats. Ensure backend is updated.");
+            }
+        }
+
+        let myChart = null;
+        function renderBellCurve(code, stats) {
+            const ctx = document.getElementById('subjectChart').getContext('2d');
+            if (myChart) myChart.destroy();
+
+            const labels = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "E"];
+            const data = labels.map(l => stats[l] || 0);
+
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `Student Count`,
+                        data: data,
+                        backgroundColor: '#6c5ce7',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: `Grade Distribution for ${code}` }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Students'
+                            },
+                            ticks: {
+                                stepSize: 1,
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
